@@ -46,5 +46,5 @@ jobs:
         run: |
           v=$(grep '^launcher_version_name=' ZalithLauncher/gradle.properties | cut -d= -f2)
           gh release create "v$v-b${{ github.run_number }}" ZalithLauncher/build/outputs/apk/release/*.apk \
-            --title "Chukl FPS Launcher $v - performance fork" \
+            --title "Chukl FPS Launcher $v - Performance Lab" \
             --notes-file FORK_NOTES.md --target "$GITHUB_SHA"

@@ -3202,4 +3202,6 @@
     <string name="note_weaver_room_size">Room size</string>
     <!-- Parameter slider in the NoteWeaver reverb effect -->
     <string name="note_weaver_damping">Damping</string>
+    <string name="perf_record" translatable="false">Record performance</string>
+    <string name="perf_report_title" translatable="false">Performance result</string>
 </resources>

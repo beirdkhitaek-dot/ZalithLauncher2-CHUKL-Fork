@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.game
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import com.movtery.zalithlauncher.game.perf.PerfRecorder
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -599,6 +604,17 @@ fun GameScreen(
         eventViewModel = eventViewModel,
         getUserName = getAccountName
     )
+
+    PerfRecorder.report?.let { text ->
+        AlertDialog(
+            onDismissRequest = { PerfRecorder.dismissReport() },
+            title = { Text(stringResource(R.string.perf_report_title)) },
+            text = { Text(text = text, modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                TextButton(onClick = { PerfRecorder.dismissReport() }) { Text("OK") }
+            }
+        )
+    }
 
     LaunchedEffect(viewModel.isEditingLayout, viewModel.gameMenuState) {
         //向VMActivity同步状态，编辑控制布局或打开游戏菜单时，不会继续处理按键事件

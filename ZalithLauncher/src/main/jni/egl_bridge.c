@@ -315,7 +315,35 @@ static int frameCount = 0;
 static int fps = 0;
 static time_t lastTime = 0;
 
+// Performance Lab: slow frames since the last read
+static int64_t lastFrameMs = 0;
+static int slowFrames = 0;
+static int worstFrameMs = 0;
+
+static void recordFrameTime() {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    int64_t ms = (int64_t) now.tv_sec * 1000 + now.tv_nsec / 1000000;
+    int64_t gap = ms - lastFrameMs;
+    // gaps of 5 s or more are pauses, not stutters
+    if (lastFrameMs != 0 && gap < 5000) {
+        if (gap >= 100) __atomic_add_fetch(&slowFrames, 1, __ATOMIC_RELAXED);
+        if (gap > __atomic_load_n(&worstFrameMs, __ATOMIC_RELAXED))
+            __atomic_store_n(&worstFrameMs, (int) gap, __ATOMIC_RELAXED);
+    }
+    lastFrameMs = ms;
+}
+
+// high 32 bits: frames slower than 100 ms, low 32 bits: worst frame in ms
+EXTERNAL_API JNIEXPORT jlong JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_takeFrameStats(JNIEnv *env, jclass clazz) {
+    jlong slow = __atomic_exchange_n(&slowFrames, 0, __ATOMIC_RELAXED);
+    jlong worst = __atomic_exchange_n(&worstFrameMs, 0, __ATOMIC_RELAXED);
+    return (slow << 32) | worst;
+}
+
 void calculateFPS() {
+    recordFrameTime();
     frameCount++;
     time_t currentTime = time(NULL);
 

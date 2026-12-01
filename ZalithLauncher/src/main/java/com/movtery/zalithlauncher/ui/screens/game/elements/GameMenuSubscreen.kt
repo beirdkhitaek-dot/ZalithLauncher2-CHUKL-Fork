@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.game.perf.PerfRecorder
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -332,6 +333,18 @@ private fun GameActionContent(
                 color = color,
                 contentColor = contentColor,
                 enabled = GameUiSettings.showMenuBall.state
+            )
+        }
+        //Performance Lab recorder
+        item {
+            val context = LocalContext.current
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.perf_record),
+                switch = PerfRecorder.isRecording,
+                onSwitch = { if (it) PerfRecorder.start(context) else PerfRecorder.stop() },
+                color = color,
+                contentColor = contentColor
             )
         }
         //帧率显示模式

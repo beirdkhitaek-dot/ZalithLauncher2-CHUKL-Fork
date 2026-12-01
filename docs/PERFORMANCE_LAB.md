@@ -1,6 +1,6 @@
 # Performance Lab: plan and research notes (2026-12-01)
 
-Status: planned. No Performance Lab code exists yet.
+Status: 2.9-fps1.1 adds the recorder and the two-run comparison.
 Target device: Unisoc T606, Mali-G57.
 
 ## Stages
