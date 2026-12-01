@@ -618,7 +618,7 @@ private fun ProductBanner(
         )
 
         Text(
-            text = BuildKeys.LAUNCHER_NAME,
+            text = "${BuildKeys.LAUNCHER_NAME}\nUnofficial Modified Version",
             style = if (compact) {
                 MaterialTheme.typography.titleSmall
             } else {

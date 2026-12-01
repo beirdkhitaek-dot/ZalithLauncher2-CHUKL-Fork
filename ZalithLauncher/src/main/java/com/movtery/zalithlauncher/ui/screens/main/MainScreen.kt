@@ -343,17 +343,20 @@ private fun <E: TitledNavKey> TopBar(
                 if (parent == null) {
                     if (festivals.isEmpty()) {
                         Text(
-                            text = BuildKeys.LAUNCHER_IDENTIFIER,
+                            text = "${BuildKeys.LAUNCHER_NAME} (Unofficial Modified Version)",
                             style = style,
                             softWrap = softWarp,
                             maxLines = maxLines
                         )
                     } else {
-                        FestivalTitleText(
-                            festivals = festivals,
-                            style = style,
-                            maxLines = maxLines
-                        )
+                        Row {
+                            Text(text = "Unofficial Modified Version  ", style = style, maxLines = maxLines)
+                            FestivalTitleText(
+                                festivals = festivals,
+                                style = style,
+                                maxLines = maxLines
+                            )
+                        }
                     }
                 } else {
                     val titleText = if (child != null) {

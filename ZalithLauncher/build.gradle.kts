@@ -18,7 +18,10 @@ plugins {
     id("com.movtery.buildkeys")
 }
 
+// Source package of the code (R, BuildConfig, JNI). Not the installed app ID.
 val zalithPackageName = "com.movtery.zalithlauncher"
+// Installed app ID of this unofficial fork.
+val forkApplicationId = "com.chukl.fpslauncher"
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
 val launcherShortName = project.findProperty("launcher_short_name") as? String ?: error("The \"launcher_short_name\" property is not set in gradle.properties.")
@@ -218,12 +221,6 @@ android {
     }
 
     signingConfigs {
-        create("releaseBuild") {
-            storeFile = file("zalith_launcher.jks")
-            storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
-            keyAlias = "movtery_zalith"
-            keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
-        }
         create("debugBuild") {
             storeFile = file("zalith_launcher_debug.jks")
             storePassword = defaultStorePassword
@@ -233,8 +230,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        applicationId = forkApplicationId
         minSdk = 26
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -247,7 +243,17 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("releaseBuild")
+            // fork_release.jks (alias "fork") is your own key; without it the public debug key is used.
+            signingConfig = if (file("fork_release.jks").exists()) {
+                signingConfigs.create("forkRelease") {
+                    storeFile = file("fork_release.jks")
+                    storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
+                    keyAlias = "fork"
+                    keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
+                }
+            } else {
+                signingConfigs.getByName("debugBuild")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
