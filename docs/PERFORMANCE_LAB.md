@@ -1,6 +1,7 @@
 # Performance Lab: plan and research notes (2026-12-01)
 
 Status: 2.9-fps1.1 adds the recorder and the two-run comparison.
+2.9-fps1.2 adds Mod Doctor (scans mods for Android problems).
 Target device: Unisoc T606, Mali-G57.
 
 ## Stages

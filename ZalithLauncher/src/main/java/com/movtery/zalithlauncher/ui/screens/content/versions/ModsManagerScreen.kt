@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import com.movtery.zalithlauncher.game.version.mod.doctor.ModDoctor
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -682,6 +686,16 @@ fun ModsManagerScreen(
             }
         }
 
+        var doctorText by remember { mutableStateOf<String?>(null) }
+        doctorText?.let { text ->
+            AlertDialog(
+                onDismissRequest = { doctorText = null },
+                title = { Text("Mod Doctor") },
+                text = { Text(text = text, modifier = Modifier.verticalScroll(rememberScrollState())) },
+                confirmButton = { TextButton(onClick = { doctorText = null }) { Text("OK") } }
+            )
+        }
+
         ModsOperation(
             modsOperation = modsOperation,
             updateOperation = { modsOperation = it },
@@ -803,6 +817,12 @@ fun ModsManagerScreen(
                                 },
                                 onSwapMoreInfo = onSwapMoreInfo,
                                 onSwapModifyVersion = onSwapModifyVersion,
+                                onModDoctor = {
+                                    viewModel.doInScope {
+                                        val result = withContext(Dispatchers.IO) { ModDoctor.scan(modsDir) }
+                                        doctorText = ModDoctor.format(result)
+                                    }
+                                },
                                 onDelete = { mod ->
                                     modsOperation = ModsOperation.Delete(mod.localMod)
                                 }
@@ -1086,6 +1106,7 @@ private fun ModsList(
     onDisable: (RemoteMod) -> Unit,
     onSwapMoreInfo: (id: String, Platform) -> Unit,
     onSwapModifyVersion: () -> Unit,
+    onModDoctor: () -> Unit,
     onDelete: (RemoteMod) -> Unit
 ) {
     Box(
@@ -1115,6 +1136,22 @@ private fun ModsList(
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
+                }
+            }
+
+            item(key = "mod_doctor") {
+                WarningItem(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onModDoctor,
+                ) {
+                    Text(
+                        text = "Mod Doctor",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = "Tap to check these mods for problems on Android",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
 
